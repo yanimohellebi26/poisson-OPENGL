@@ -2,15 +2,15 @@
 
 ## Description
 
-A C++ OpenGL project that renders a textured 3D fish model with lighting and transformation controls. Built for a computer graphics practical course, it demonstrates the fundamentals of real-time 3D rendering: geometry, texturing, shading, and camera control.
+A C++ OpenGL project that renders an animated 3D fish with lighting, textures and an interactive camera. Built for a computer graphics practical course.
 
 ## What it brings
 
-A hands-on introduction to the OpenGL pipeline — from vertex buffers and transformation matrices to texture mapping and Phong lighting — using a real-world subject (marine life) to make the technical concepts visually engaging rather than abstract.
+A hands-on introduction to real-time 3D rendering — geometry, transformation matrices, normals and lighting, texture mapping — on a real-world subject (marine life) rather than abstract shapes.
 
 ## How it works
 
-The fish geometry is defined programmatically in C++ using OpenGL primitives. A 256×256 JPEG texture is applied via UV coordinates. The GLUT event loop handles keyboard input for rotation and zoom, and the Phong lighting model is applied to give the model a sense of depth and surface material.
+The fish is computed in C++: a surface of revolution for the body, ellipsoids for the head, eyes and scales, and small cylinders for the lips. Each vertex carries a normal and UV coordinates. Drawing uses OpenGL's fixed-function pipeline (immediate mode, no shaders): per-vertex Blinn-Phong lighting with Gouraud interpolation. Two JPEG textures are decoded with libjpeg. GLUT handles the window, the keyboard and the mouse.
 
 ## Status
 
@@ -18,4 +18,4 @@ The fish geometry is defined programmatically in C++ using OpenGL primitives. A 
 
 ## Tech Stack
 
-`C++` · `OpenGL` · `GLUT (freeglut)` · `Texture Mapping` · `Phong Shading`
+`C++` · `OpenGL` · `GLUT (freeglut)` · `libjpeg` · `Texture Mapping` · `Blinn-Phong lighting`

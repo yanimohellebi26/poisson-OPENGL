@@ -1,42 +1,39 @@
 # 3D Fish Rendering — OpenGL
 
 ## Tagline
-C++ OpenGL project rendering a textured, animated 3D fish with Phong lighting and interactive camera.
+Animated, textured 3D fish in C++ and OpenGL, with lighting and an interactive camera.
 
 ## Description
-A C++ OpenGL visualization project that renders a textured 3D fish model with Phong lighting, animated tail oscillation, and interactive keyboard-driven camera controls. Demonstrates the fundamentals of the OpenGL pipeline: vertex buffers, transformation matrices, texture mapping, and shading models.
+A C++ OpenGL project that renders a fish computed entirely in code, with a swinging tail, two light sources, two textures and a camera driven by mouse or keyboard. It uses the fixed-function pipeline: immediate mode, no shaders.
 
 ## Motivation
-Hands-on introduction to the OpenGL rendering pipeline for a computer graphics course — understanding vertex processing, texture mapping, and real-time 3D rendering.
+Hands-on introduction to 3D rendering for a computer graphics course: transformations, normals and lighting, texture mapping.
 
 ## Tech Stack
 - **Language**: C++
 - **Graphics**: OpenGL, GLUT (freeglut)
-- **Texturing**: libjpeg, SOIL
-- **Shading**: Phong lighting model
+- **Texturing**: libjpeg
+- **Lighting**: per-vertex Blinn-Phong, Gouraud interpolation
 
 ## Key Features
-- Programmatic fish geometry with sphere/cylinder primitives
-- 256×256 JPEG texture mapping via UV coordinates
-- Animated fish tail oscillation with adjustable speed
-- Keyboard-driven rotation, zoom, and movement controls
-- HSV-to-RGB colour conversions for dynamic shading
+- Fish geometry computed from surfaces of revolution, ellipsoids and cylinders
+- JPEG textures mapped through UV coordinates
+- Animated tail and swimming motion
+- Mouse and keyboard rotation, zoom, filled / wireframe / point modes
+- HSV-to-RGB conversion for a light that slowly changes hue
+- Geometry tests and a rendering test on a virtual display, run by GitHub Actions
 
 ## Skills Demonstrated
-- OpenGL rendering pipeline
-- 3D geometry and transformation matrices
-- Texture mapping and UV coordinate management
-- Phong shading model implementation
-- C++ systems programming
+- 3D geometry, normals and transformation matrices
+- Texture mapping and UV coordinates
+- OpenGL lighting
+- C++ programming
 
 ## Category
 `Computer Graphics` · `C++` · `OpenGL` · `Academic`
 
 ## Status
 Complete
-
-## Complexity
-⭐⭐⭐ Intermediate
 
 ## Links
 - GitHub: https://github.com/yanimohellebi26/poisson-OPENGL

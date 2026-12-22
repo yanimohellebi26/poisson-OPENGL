@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, portfolio-upgrade]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CXXFLAGS: -O2 -Wall -Wextra -Werror
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installer les dépendances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++ make freeglut3-dev libglu1-mesa-dev libjpeg-dev \
+            libgl1-mesa-dri xvfb xauth imagemagick cppcheck
+      - name: Analyse statique
+        run: cppcheck --enable=warning,performance,portability --error-exitcode=1 -q *.cpp tests/*.cpp
+      - name: Compiler
+        run: make
+      - name: Tester la géométrie
+        run: make test
+      - name: Tester le rendu
+        run: xvfb-run -a -s "-screen 0 800x700x24" make test-rendu
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rendu
+          path: build/rendu.png
