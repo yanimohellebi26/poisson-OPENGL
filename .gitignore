@@ -1,0 +1,14 @@
+# Compilation
+/poisson
+/bin/
+/obj/
+/build/
+*.o
+
+# Code::Blocks
+*.depend
+*.layout
+
+# Système et secrets
+.DS_Store
+.env
