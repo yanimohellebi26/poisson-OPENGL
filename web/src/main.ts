@@ -149,8 +149,8 @@ function distance(aspect: number) {
 
 function nager(dt: number, demiLargeur: number) {
   if (!etat.nage) return;
-  // Même aller-retour que dans le programme, borné à la largeur visible, avec un demi-tour au bout
-  const butee = Math.min(5, Math.max(0.2, demiLargeur - 1.9));
+  // Même aller-retour que dans le programme, avec un demi-tour au bout, mais entre les étiquettes
+  const butee = Math.min(5, Math.max(0.2, demiLargeur - 2.5));
   const capVise = etat.sens > 0 ? 0 : 180;
   if (etat.cap !== capVise) {
     const pas = 260 * dt;

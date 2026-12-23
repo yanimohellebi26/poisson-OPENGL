@@ -4,7 +4,9 @@
 
 Un poisson en 3D animé, écrit en C++ avec OpenGL et GLUT pour un TP de synthèse d'images, puis porté dans le navigateur. Tout le modèle est calculé dans le code, sans fichier 3D ni moteur.
 
-![La page web : le poisson entouré de traits de cote qui relient chaque partie à sa formule](docs/portage.png)
+**Démo : https://poisson-3d.vercel.app**
+
+[![La page web : le poisson entouré de traits de cote qui relient chaque partie à sa formule](docs/portage.png)](https://poisson-3d.vercel.app)
 
 Le dépôt contient deux versions :
 

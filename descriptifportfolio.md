@@ -38,4 +38,5 @@ Hands-on introduction to 3D rendering for a computer graphics course: transforma
 Complete
 
 ## Links
+- Demo: https://poisson-3d.vercel.app
 - GitHub: https://github.com/yanimohellebi26/poisson-OPENGL

@@ -175,7 +175,9 @@ a:hover { text-decoration-thickness: 2px; }
 @media (max-width: 1150px) {
   .planche { height: auto; min-height: 0; grid-template-rows: auto auto auto; }
   .figure { height: clamp(26rem, 62dvh, 44rem); }
-  [data-place='bas-gauche'] { left: 5%; bottom: 10%; }
+  [data-place='gauche'] { left: var(--marge); }
+  [data-place='droite'] { left: auto; right: var(--marge); }
+  [data-place='bas-gauche'] { left: var(--marge); bottom: 10%; }
   .reglages { grid-template-columns: repeat(6, 1fr); }
   .curseur { grid-column: span 2; order: -1; }
   .affichage { grid-column: span 3; }
