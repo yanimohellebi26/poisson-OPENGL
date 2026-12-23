@@ -9,6 +9,14 @@
 *.depend
 *.layout
 
+# Portage web
+node_modules/
+/web/dist/
+.vercel
+
 # Système et secrets
 .DS_Store
 .env
+.env.*
+/.travail/
+.env*

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poisson 3D : la géométrie d'un TP d'OpenGL, dans le navigateur</title>
+  <meta name="description" content="Un poisson en 3D calculé par quelques formules. Faites-le pivoter, changez son profil et le nombre de facettes. Portage en TypeScript et WebGL 2 d'un TP en C++ et OpenGL.">
+  <meta name="theme-color" content="#0e3b3a">
+  <meta property="og:title" content="Poisson 3D">
+  <meta property="og:description" content="Un poisson calculé par quelques formules, à faire pivoter et à déformer dans le navigateur.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://poisson-3d.vercel.app/apercu.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icone.svg" type="image/svg+xml">
+</head>
+<body>
+  <main>
+    <section class="planche" aria-labelledby="titre">
+      <header>
+        <h1 id="titre">Poisson 3D</h1>
+        <p>Chaque partie du poisson vient d'une formule. Faites-le pivoter, puis changez son profil.</p>
+      </header>
+
+      <figure class="figure">
+        <canvas tabindex="0" role="img" aria-label="Poisson en 3D : corps violet couvert d'écailles, tête turquoise. Les flèches du clavier le font pivoter."></canvas>
+        <svg aria-hidden="true"></svg>
+        <ul class="etiquettes">
+          <li data-partie="oeil" data-place="haut-gauche"><b>Œil</b> <span class="formule">sphère, ρ = 0,15</span></li>
+          <li data-partie="dorsale" data-place="haut"><b>Dorsale</b> <span class="formule">h(u) = 0,5 sin πu</span></li>
+          <li data-partie="ecailles" data-place="haut-droite"><b>Écailles</b> <span class="formule">ρ(t) = 0,05 (1 − t/2)</span></li>
+          <li data-partie="bouche" data-place="gauche"><b>Bouche</b> <span class="formule">40 cylindres</span></li>
+          <li data-partie="tete" data-place="bas-gauche"><b>Tête</b> <span class="formule">demi-axes 0,67 ; 0,84 ; 0,72</span></li>
+          <li data-partie="corps" data-place="bas-droite"><b>Corps</b> <span class="formule">r(t) = 0,05 + 0,65 sin πt</span></li>
+          <li data-partie="caudale" data-place="droite"><b>Caudale</b> <span class="formule">θ = 30° sin 1,5τ</span></li>
+        </ul>
+        <div class="zoom">
+          <button type="button" id="plus" aria-label="Rapprocher">+</button>
+          <button type="button" id="moins" aria-label="Éloigner">−</button>
+        </div>
+        <p class="repli">
+          <img src="../docs/rendu.png" width="599" height="599" alt="Le poisson dessiné par le programme d'origine">
+          La vue interactive demande WebGL 2, que ce navigateur ne propose pas. Voici une capture du programme d'origine.
+        </p>
+      </figure>
+
+      <form class="reglages" aria-label="Réglages" onsubmit="return false">
+        <fieldset class="affichage">
+          <legend>Affichage</legend>
+          <label><input type="radio" name="affichage" value="faces" checked><span>Faces</span></label>
+          <label><input type="radio" name="affichage" value="fil"><span>Fil de fer</span></label>
+          <label><input type="radio" name="affichage" value="sommets"><span>Sommets</span></label>
+        </fieldset>
+        <label class="curseur"><span>Facettes autour du corps</span> <output>36</output>
+          <input type="range" id="facettes" min="6" max="72" step="6" value="36" autocomplete="off"></label>
+        <label class="curseur"><span>Rayon du ventre</span> <output>0,7</output>
+          <input type="range" id="ventre" min="0.3" max="1.1" step="0.05" value="0.7" autocomplete="off"></label>
+        <label class="curseur"><span>Rayon de la queue</span> <output>0,05</output>
+          <input type="range" id="queue" min="0.02" max="0.3" step="0.01" value="0.05" autocomplete="off"></label>
+        <div class="cases">
+          <label><input type="checkbox" id="ecailles" checked autocomplete="off"> Écailles</label>
+          <label><input type="checkbox" id="animation" checked autocomplete="off"> Animation</label>
+        </div>
+        <div class="actions">
+          <button type="button" id="nage" aria-pressed="false">Faire nager</button>
+          <button type="button" id="retablir">Rétablir</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="origine" aria-labelledby="titre-origine">
+      <img src="../docs/rendu.png" width="599" height="599" loading="lazy" alt="Fenêtre du programme en C++ : le poisson au-dessus d'un fond de cailloux, sur fond bleu clair">
+      <div>
+        <h2 id="titre-origine">Du TP en C++ à cette page</h2>
+        <p>Le poisson a d'abord été un TP de synthèse d'images, en C++. L'image montre sa fenêtre. Cette page en reprend la géométrie : un test compare ses sommets et ses normales à ceux que calcule le programme.</p>
+        <table>
+          <thead><tr><td></td><th scope="col">Programme d'origine</th><th scope="col">Cette page</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Langage</th><td>C++, freeglut</td><td>TypeScript, WebGL 2</td></tr>
+            <tr><th scope="row">Dessin</th><td>pipeline fixe, sans shader</td><td>deux shaders</td></tr>
+            <tr><th scope="row">Éclairage</th><td>Blinn-Phong calculé à chaque sommet</td><td>Blinn-Phong calculé à chaque pixel</td></tr>
+            <tr><th scope="row">Forme</th><td>fixée dans le code</td><td>réglable, la tête suit le corps</td></tr>
+            <tr><th scope="row">Nage</th><td>aller-retour, sans se retourner</td><td>demi-tour à chaque bout</td></tr>
+            <tr><th scope="row">Décor</th><td>vingt cailloux</td><td>aucun</td></tr>
+          </tbody>
+        </table>
+        <p>Les touches du programme marchent aussi ici, une fois le poisson sélectionné : <kbd>p</kbd> <kbd>f</kbd> <kbd>s</kbd> pour l'affichage, <kbd>m</kbd> pour la nage, <kbd>z</kbd> <kbd>Z</kbd> pour le zoom, et les flèches.</p>
+        <p><a href="https://github.com/yanimohellebi26/poisson-OPENGL">Voir le code source sur GitHub</a></p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

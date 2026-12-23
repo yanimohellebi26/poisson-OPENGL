@@ -1,0 +1,9 @@
+.env
+.env.*
+.git
+.travail
+build
+poisson
+PLAN_PORTFOLIO.md
+web/node_modules
+web/dist
