@@ -34,3 +34,21 @@ jobs:
         with:
           name: rendu
           path: build/rendu.png
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Recalculer les sommets de référence en C++
+        run: make reference
+      - run: npm --prefix web ci
+      - name: Comparer le portage au C++
+        run: npm --prefix web test
+      - name: Vérifier les types et construire la page
+        run: npm --prefix web run build

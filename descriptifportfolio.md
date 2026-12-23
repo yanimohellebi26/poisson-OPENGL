@@ -6,6 +6,8 @@ Animated, textured 3D fish in C++ and OpenGL, with lighting and an interactive c
 ## Description
 A C++ OpenGL project that renders a fish computed entirely in code, with a swinging tail, two light sources, two textures and a camera driven by mouse or keyboard. It uses the fixed-function pipeline: immediate mode, no shaders.
 
+A browser version ports the same geometry to TypeScript and WebGL 2, with per-pixel lighting and live controls over the facet count and body profile.
+
 ## Motivation
 Hands-on introduction to 3D rendering for a computer graphics course: transformations, normals and lighting, texture mapping.
 
