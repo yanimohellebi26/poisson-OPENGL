@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yanimohellebi26/poisson-OPENGL/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/poisson-OPENGL/actions/workflows/ci.yml)
 
+> **In English.** An animated 3D fish computed entirely in code, with no 3D model and no engine. It started as a C++ lab on OpenGL's fixed-function pipeline. The geometry was then ported to TypeScript and WebGL 2, with per-pixel lighting and live controls over the facet count and the body profile. A test compares the port's vertices and normals with the C++ code. It is a graphics exercise: the scene holds one fish and nothing else. [Try it in the browser](https://poisson-3d.vercel.app).
+
 Un poisson en 3D animé, écrit en C++ avec OpenGL et GLUT pour un TP de synthèse d'images, puis porté dans le navigateur. Tout le modèle est calculé dans le code, sans fichier 3D ni moteur.
 
 **Démo : https://poisson-3d.vercel.app**
