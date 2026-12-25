@@ -9,10 +9,15 @@ mkdir -p "$(dirname "$capture")"
 
 ./poisson &
 pid=$!
-trap 'kill $pid 2>/dev/null || true' EXIT
+trap 'kill -9 $pid 2>/dev/null || true' EXIT
+# La fenêtre met plus ou moins longtemps à s'ouvrir sur une machine chargée : on réessaie jusqu'à 30 s
 sleep 4
-kill -0 $pid || { echo "ECHEC : le programme s'est arrêté"; exit 1; }
-import -window Poisson "$capture"
+for essai in $(seq 14); do
+    kill -0 $pid 2>/dev/null || { echo "ECHEC : le programme s'est arrêté"; exit 1; }
+    timeout 10 import -window Poisson "$capture" 2>/dev/null && break
+    [ "$essai" -lt 14 ] || { echo "ECHEC : pas de fenêtre « Poisson »"; exit 1; }
+    sleep 2
+done
 
 # Une scène vide n'a qu'une couleur, le fond ; le rendu en compte des milliers
 couleurs=$(identify -format '%k' "$capture")
