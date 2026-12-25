@@ -2,7 +2,7 @@ import '@fontsource-variable/sofia-sans-condensed';
 import '@fontsource-variable/sofia-sans-extra-condensed';
 import './style.css';
 
-import urlEcailles from '../../image.jpeg';
+import urlEcailles from './images/ecailles.webp';
 import { hsvVersRgb } from './geometrie.ts';
 import { perspective, produit, rotationX, rotationY, rotationZ, translation, type Mat4 } from './matrices.ts';
 import { Planche } from './planche.ts';
