@@ -4,6 +4,7 @@ import './style.css';
 
 import urlEcailles from './images/ecailles.webp';
 import { hsvVersRgb } from './geometrie.ts';
+import { Aquarium } from './aquarium.ts';
 import { perspective, produit, rotationX, rotationY, rotationZ, translation, type Mat4 } from './matrices.ts';
 import { Planche } from './planche.ts';
 import { construire, DEFAUT, modeleCaudale, type Reglages } from './poisson.ts';
@@ -25,9 +26,11 @@ const curseurs = {
 const CHAMP = 45;
 const MILIEU = 0.66; // ramène le milieu du poisson à l'origine, pour qu'il pivote sur lui-même
 const VUE = { anglex: 28, angley: 14, zoom: 1 };
+const REGARD = { lacet: -14, tangage: 9 }; // la caméra de l'aquarium
 const ZOOM_MIN = 0.4, ZOOM_MAX = 2.5;
 
-const etat = { ...VUE, affichage: 'faces' as Affichage, nage: false, x: 0, sens: 1, cap: 0 };
+type Vue = 'aquarium' | 'planche';
+const etat = { vue: 'aquarium' as Vue, ...VUE, ...REGARD, affichage: 'faces' as Affichage, nage: false, x: 0, sens: 1, cap: 0 };
 let reglages: Reglages = { ...DEFAUT };
 let poisson = construire(reglages);
 let largeur = 1, hauteur = 1;
@@ -51,7 +54,41 @@ function lireReglages() {
     c.closest('label')!.querySelector('output')!.textContent = c.valueAsNumber.toLocaleString('fr-FR');
   poisson = construire(reglages);
   rendu?.charger(poisson.pieces);
+  aquarium?.charger(poisson);
   planche.formules(reglages, poisson);
+}
+
+const TEXTES: Record<Vue, string> = {
+  aquarium: "Le grand poisson est le vôtre : changez sa forme avec les curseurs. Touchez l'eau pour les nourrir.",
+  planche: "Chaque partie du poisson vient d'une formule. Faites-le pivoter, puis changez son profil.",
+};
+
+function choisirVue(v: Vue) {
+  etat.vue = v;
+  $<HTMLInputElement>(`input[name=vue][value=${v}]`).checked = true;
+  document.documentElement.dataset.vue = v;
+  $('#consigne').textContent = TEXTES[v];
+  toile.setAttribute('aria-label', v === 'aquarium'
+    ? 'Aquarium en 3D : un grand poisson violet et turquoise, huit plus petits, des algues et des cailloux. Les flèches déplacent le regard, Entrée nourrit les poissons.'
+    : "Poisson en 3D : corps violet couvert d'écailles, tête turquoise. Les flèches du clavier le font pivoter.");
+  history.replaceState(null, '', v === 'planche' ? '#planche' : location.pathname + location.search);
+  if (v === 'planche') planche.mesurer();
+}
+
+/** Tourne le poisson de la planche, ou le regard dans l'aquarium, qui reste au-dessus du sable. */
+function tourner(dx: number, dy: number) {
+  if (etat.vue === 'planche') {
+    etat.anglex += dx;
+    etat.angley += dy;
+  } else {
+    etat.lacet = Math.min(55, Math.max(-55, etat.lacet + dx * 0.5));
+    etat.tangage = Math.min(32, Math.max(-4, etat.tangage + dy * 0.5));
+  }
+}
+
+function nourrir(x = (Math.random() - 0.5) * 0.9, y = 0.55) {
+  aquarium?.banc.nourrir(aquarium.viser(x, y));
+  if (!caseAnimation.checked) caseAnimation.checked = true;
 }
 
 function choisirAffichage(a: Affichage) {
@@ -70,6 +107,9 @@ for (const c of Object.values(curseurs)) c.addEventListener('input', lireReglage
 for (const r of document.querySelectorAll<HTMLInputElement>('input[name=affichage]'))
   r.addEventListener('change', () => choisirAffichage(r.value as Affichage));
 boutonNage.addEventListener('click', basculerNage);
+for (const r of document.querySelectorAll<HTMLInputElement>('input[name=vue]'))
+  r.addEventListener('change', () => choisirVue(r.value as Vue));
+$('#nourrir').addEventListener('click', () => nourrir());
 $('#plus').addEventListener('click', () => bornerZoom(etat.zoom * 1.2));
 $('#moins').addEventListener('click', () => bornerZoom(etat.zoom / 1.2));
 $('#retablir').addEventListener('click', () => {
@@ -78,7 +118,7 @@ $('#retablir').addEventListener('click', () => {
   curseurs.rQueue.valueAsNumber = DEFAUT.rQueue;
   caseEcailles.checked = true;
   if (etat.nage) basculerNage();
-  Object.assign(etat, VUE, { x: 0, sens: 1, cap: 0 });
+  Object.assign(etat, VUE, REGARD, { x: 0, sens: 1, cap: 0 });
   choisirAffichage('faces');
   lireReglages();
 });
@@ -86,9 +126,11 @@ $('#retablir').addEventListener('click', () => {
 // --- Souris, doigts et clavier ---
 
 const doigts = new Map<number, { x: number; y: number }>();
+let chemin = 0; // distance parcourue par le doigt : un appui sans glisser nourrit les poissons
 
 toile.addEventListener('pointerdown', (e) => {
   toile.setPointerCapture(e.pointerId);
+  chemin = doigts.size ? Infinity : 0;
   doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
 });
 toile.addEventListener('pointermove', (e) => {
@@ -96,8 +138,8 @@ toile.addEventListener('pointermove', (e) => {
   if (!avant) return;
   const ici = { x: e.clientX, y: e.clientY };
   if (doigts.size === 1) {
-    etat.anglex += (ici.x - avant.x) * 0.5;
-    etat.angley += (ici.y - avant.y) * 0.5;
+    chemin += Math.hypot(ici.x - avant.x, ici.y - avant.y);
+    tourner((ici.x - avant.x) * 0.5, (ici.y - avant.y) * 0.5);
   } else {
     // Deux doigts : l'écartement règle le zoom
     const autre = [...doigts].find(([id]) => id !== e.pointerId)![1];
@@ -109,17 +151,24 @@ toile.addEventListener('pointermove', (e) => {
 for (const fin of ['pointerup', 'pointercancel'] as const)
   toile.addEventListener(fin, (e) => doigts.delete(e.pointerId));
 
+toile.addEventListener('pointerup', (e) => {
+  if (etat.vue !== 'aquarium' || chemin > 8) return;
+  const b = toile.getBoundingClientRect();
+  nourrir(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2);
+});
+
 toile.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const touches: Record<string, () => void> = {
-    ArrowUp: () => (etat.angley += 5),
-    ArrowDown: () => (etat.angley -= 5),
-    ArrowLeft: () => (etat.anglex -= 5),
-    ArrowRight: () => (etat.anglex += 5),
+    ArrowUp: () => tourner(0, 5),
+    ArrowDown: () => tourner(0, -5),
+    ArrowLeft: () => tourner(-5, 0),
+    ArrowRight: () => tourner(5, 0),
     p: () => choisirAffichage('faces'),
     f: () => choisirAffichage('fil'),
     s: () => choisirAffichage('sommets'),
-    m: basculerNage,
+    m: () => (etat.vue === 'planche' ? basculerNage() : nourrir()),
+    Enter: () => etat.vue === 'aquarium' && nourrir(),
     z: () => bornerZoom(etat.zoom * 1.1),
     Z: () => bornerZoom(etat.zoom / 1.1),
   };
@@ -162,6 +211,7 @@ function nager(dt: number, demiLargeur: number) {
 }
 
 let rendu: Rendu | null = null;
+let aquarium: Aquarium | null = null;
 let precedent = 0;
 
 function image(maintenant: number) {
@@ -172,6 +222,20 @@ function image(maintenant: number) {
 
   const aspect = largeur / hauteur;
   const d = distance(aspect);
+  if (etat.vue === 'aquarium') {
+    if (caseAnimation.checked) {
+      secondes += dt;
+      aquarium?.banc.avancer(dt);
+    }
+    // Sur un écran étroit, reculer un peu plutôt que de ne montrer qu'un bout du bassin
+    const recul = Math.min(10.5, Math.max(8.4, 10.5 / Math.sqrt(aspect))) / Math.sqrt(etat.zoom);
+    aquarium?.dessiner({
+      projection: perspective(CHAMP, aspect, 0.1, 100), champ: CHAMP, aspect, distance: recul,
+      lacet: etat.lacet + 3 * Math.sin(secondes * 0.12), tangage: etat.tangage, temps: secondes,
+      affichage: etat.affichage, ecailles: caseEcailles.checked, densite: toile.width / largeur,
+    });
+    return;
+  }
   if (caseAnimation.checked) {
     secondes += dt;
     nager(dt, d * Math.tan((CHAMP * Math.PI) / 360) * aspect);
@@ -213,11 +277,13 @@ async function demarrer() {
   const initialiser = () => {
     rendu = new Rendu(gl, texture);
     rendu.charger(poisson.pieces);
+    aquarium = new Aquarium(gl);
+    aquarium.charger(poisson);
   };
   initialiser();
   toile.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
-    rendu = null;
+    rendu = aquarium = null;
   });
   toile.addEventListener('webglcontextrestored', initialiser);
 
@@ -227,6 +293,7 @@ async function demarrer() {
   document.fonts.ready.then(() => planche.mesurer());
   dimensionner();
   lireReglages();
+  choisirVue(location.hash === '#planche' ? 'planche' : 'aquarium');
   requestAnimationFrame(image);
 }
 

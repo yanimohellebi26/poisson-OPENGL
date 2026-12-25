@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Poisson 3D : la géométrie d'un TP d'OpenGL, dans le navigateur</title>
-  <meta name="description" content="Un poisson en 3D calculé par quelques formules. Faites-le pivoter, changez son profil et le nombre de facettes. Portage en TypeScript et WebGL 2 d'un TP en C++ et OpenGL.">
+  <meta name="description" content="Un aquarium en 3D calculé par quelques formules : nourrissez les poissons, changez la forme du vôtre, voyez la formule de chaque partie. Portage en TypeScript et WebGL 2 d'un TP en C++ et OpenGL.">
   <meta name="theme-color" content="#0e3b3a">
   <meta property="og:title" content="Poisson 3D">
-  <meta property="og:description" content="Un poisson calculé par quelques formules, à faire pivoter et à déformer dans le navigateur.">
+  <meta property="og:description" content="Un aquarium calculé par quelques formules : nourrissez les poissons et changez la forme du vôtre.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://poisson-3d.vercel.app/apercu.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -18,7 +18,12 @@
     <section class="planche" aria-labelledby="titre">
       <header>
         <h1 id="titre">Poisson 3D</h1>
-        <p>Chaque partie du poisson vient d'une formule. Faites-le pivoter, puis changez son profil.</p>
+        <p id="consigne">Le grand poisson est le vôtre : changez sa forme avec les curseurs. Touchez l'eau pour les nourrir.</p>
+        <fieldset class="affichage vues">
+          <legend class="cache">Vue</legend>
+          <label><input type="radio" name="vue" value="aquarium" checked><span>Aquarium</span></label>
+          <label><input type="radio" name="vue" value="planche"><span>Formules</span></label>
+        </fieldset>
       </header>
 
       <figure class="figure">
@@ -61,6 +66,7 @@
           <label><input type="checkbox" id="animation" checked autocomplete="off"> Animation</label>
         </div>
         <div class="actions">
+          <button type="button" id="nourrir">Nourrir</button>
           <button type="button" id="nage" aria-pressed="false">Faire nager</button>
           <button type="button" id="retablir">Rétablir</button>
         </div>
@@ -76,14 +82,14 @@
           <thead><tr><td></td><th scope="col">Programme d'origine</th><th scope="col">Cette page</th></tr></thead>
           <tbody>
             <tr><th scope="row">Langage</th><td>C++, freeglut</td><td>TypeScript, WebGL 2</td></tr>
-            <tr><th scope="row">Dessin</th><td>pipeline fixe, sans shader</td><td>deux shaders</td></tr>
+            <tr><th scope="row">Dessin</th><td>pipeline fixe, sans shader</td><td>shaders écrits à la main, sans bibliothèque</td></tr>
             <tr><th scope="row">Éclairage</th><td>Blinn-Phong calculé à chaque sommet</td><td>Blinn-Phong calculé à chaque pixel</td></tr>
             <tr><th scope="row">Forme</th><td>fixée dans le code</td><td>réglable, la tête suit le corps</td></tr>
-            <tr><th scope="row">Nage</th><td>aller-retour, sans se retourner</td><td>demi-tour à chaque bout</td></tr>
-            <tr><th scope="row">Décor</th><td>vingt cailloux</td><td>aucun</td></tr>
+            <tr><th scope="row">Nage</th><td>aller-retour, sans se retourner</td><td>neuf poissons qui s'évitent et vont manger</td></tr>
+            <tr><th scope="row">Décor</th><td>vingt cailloux</td><td>vingt cailloux, du sable et des algues</td></tr>
           </tbody>
         </table>
-        <p>Les touches du programme marchent aussi ici, une fois le poisson sélectionné : <kbd>p</kbd> <kbd>f</kbd> <kbd>s</kbd> pour l'affichage, <kbd>m</kbd> pour la nage, <kbd>z</kbd> <kbd>Z</kbd> pour le zoom, et les flèches.</p>
+        <p>Les touches du programme marchent aussi ici, une fois le poisson sélectionné : <kbd>p</kbd> <kbd>f</kbd> <kbd>s</kbd> pour l'affichage, <kbd>m</kbd> pour la nage (dans l'aquarium, elle donne à manger), <kbd>z</kbd> <kbd>Z</kbd> pour le zoom, et les flèches.</p>
         <p><a href="https://github.com/yanimohellebi26/poisson-OPENGL">Voir le code source sur GitHub</a></p>
       </div>
     </section>

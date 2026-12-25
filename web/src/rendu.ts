@@ -50,7 +50,7 @@ void main() {
   sortie = vec4(c, 1.0);
 }`;
 
-interface Tampons {
+export interface Tampons {
   vao: WebGLVertexArrayObject;
   objets: WebGLBuffer[];
   triangles: number;
@@ -72,6 +72,62 @@ function indices({ lignes, colonnes }: Maillage) {
   return { triangles, aretes };
 }
 
+export function compiler(gl: WebGL2RenderingContext, sommets: string, fragments: string) {
+  const programme = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, sommets], [gl.FRAGMENT_SHADER, fragments]] as const) {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, source);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
+    gl.attachShader(programme, s);
+  }
+  gl.linkProgram(programme);
+  return programme;
+}
+
+/** Envoie un maillage et ses copies à la carte graphique. */
+export function envoyer(gl: WebGL2RenderingContext, { maillage, instances }: Piece): Tampons {
+  const objets: WebGLBuffer[] = [];
+  const tampon = (cible: number, donnees: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>) => {
+    const b = gl.createBuffer();
+    objets.push(b);
+    gl.bindBuffer(cible, b);
+    gl.bufferData(cible, donnees, gl.STATIC_DRAW);
+  };
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  tampon(gl.ARRAY_BUFFER, new Float32Array(maillage.sommets.flatMap((s) => [...s.position, ...s.normale, s.u, s.v])));
+  [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([lieu, taille, debut]) => {
+    gl.enableVertexAttribArray(lieu);
+    gl.vertexAttribPointer(lieu, taille, gl.FLOAT, false, 32, debut);
+  });
+  tampon(gl.ARRAY_BUFFER, new Float32Array((instances ?? [[0, 0, 0, 1]]).flat()));
+  gl.enableVertexAttribArray(3);
+  gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
+  gl.vertexAttribDivisor(3, 1);
+
+  // Un seul tampon d'indices : les triangles, puis les arêtes du fil de fer
+  const { triangles, aretes } = indices(maillage);
+  tampon(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([...triangles, ...aretes]));
+  gl.bindVertexArray(null);
+  return {
+    vao, objets, triangles: triangles.length, lignes: aretes.length,
+    sommets: maillage.sommets.length, copies: instances?.length ?? 1,
+  };
+}
+
+export function liberer(gl: WebGL2RenderingContext, tampons: Tampons) {
+  gl.deleteVertexArray(tampons.vao);
+  for (const o of tampons.objets) gl.deleteBuffer(o);
+}
+
+export function tracer(gl: WebGL2RenderingContext, t: Tampons, affichage: Affichage) {
+  gl.bindVertexArray(t.vao);
+  if (affichage === 'faces') gl.drawElementsInstanced(gl.TRIANGLES, t.triangles, gl.UNSIGNED_SHORT, 0, t.copies);
+  else if (affichage === 'fil') gl.drawElementsInstanced(gl.LINES, t.lignes, gl.UNSIGNED_SHORT, t.triangles * 2, t.copies);
+  else gl.drawArraysInstanced(gl.POINTS, 0, t.sommets, t.copies);
+}
+
 export class Rendu {
   private gl: WebGL2RenderingContext;
   private programme: WebGLProgram;
@@ -80,16 +136,7 @@ export class Rendu {
 
   constructor(gl: WebGL2RenderingContext, texture: TexImageSource) {
     this.gl = gl;
-    this.programme = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, SOMMETS], [gl.FRAGMENT_SHADER, FRAGMENTS]] as const) {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, source);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-      gl.attachShader(this.programme, s);
-    }
-    gl.linkProgram(this.programme);
-    gl.useProgram(this.programme);
+    this.programme = compiler(gl, SOMMETS, FRAGMENTS);
     for (const u of ['vueModele', 'projection', 'taillePoint', 'couleur', 'ambiance', 'texturee', 'deuxCotes'])
       this.uniformes.set(u, gl.getUniformLocation(this.programme, u));
 
@@ -103,42 +150,8 @@ export class Rendu {
   /** Envoie les maillages à la carte graphique, à la place des précédents. */
   charger(pieces: Piece[]) {
     const { gl } = this;
-    for (const { tampons } of this.pieces) {
-      gl.deleteVertexArray(tampons.vao);
-      for (const o of tampons.objets) gl.deleteBuffer(o);
-    }
-    this.pieces = pieces.map((piece) => ({ piece, tampons: this.envoyer(piece) }));
-  }
-
-  private envoyer({ maillage, instances }: Piece): Tampons {
-    const { gl } = this;
-    const objets: WebGLBuffer[] = [];
-    const tampon = (cible: number, donnees: Float32Array<ArrayBuffer> | Uint16Array<ArrayBuffer>) => {
-      const b = gl.createBuffer();
-      objets.push(b);
-      gl.bindBuffer(cible, b);
-      gl.bufferData(cible, donnees, gl.STATIC_DRAW);
-    };
-    const vao = gl.createVertexArray();
-    gl.bindVertexArray(vao);
-    tampon(gl.ARRAY_BUFFER, new Float32Array(maillage.sommets.flatMap((s) => [...s.position, ...s.normale, s.u, s.v])));
-    [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([lieu, taille, debut]) => {
-      gl.enableVertexAttribArray(lieu);
-      gl.vertexAttribPointer(lieu, taille, gl.FLOAT, false, 32, debut);
-    });
-    tampon(gl.ARRAY_BUFFER, new Float32Array((instances ?? [[0, 0, 0, 1]]).flat()));
-    gl.enableVertexAttribArray(3);
-    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, 0, 0);
-    gl.vertexAttribDivisor(3, 1);
-
-    // Un seul tampon d'indices : les triangles, puis les arêtes du fil de fer
-    const { triangles, aretes } = indices(maillage);
-    tampon(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([...triangles, ...aretes]));
-    gl.bindVertexArray(null);
-    return {
-      vao, objets, triangles: triangles.length, lignes: aretes.length,
-      sommets: maillage.sommets.length, copies: instances?.length ?? 1,
-    };
+    for (const { tampons } of this.pieces) liberer(gl, tampons);
+    this.pieces = pieces.map((piece) => ({ piece, tampons: envoyer(gl, piece) }));
   }
 
   dessiner(o: {
@@ -147,6 +160,7 @@ export class Rendu {
   }) {
     const { gl } = this;
     const u = (nom: string) => this.uniformes.get(nom)!;
+    gl.useProgram(this.programme);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix4fv(u('projection'), false, o.projection);
@@ -161,10 +175,7 @@ export class Rendu {
       gl.uniform3fv(u('couleur'), contour ? [0.9, 0.65, 0.4] : piece.couleur);
       gl.uniform1i(u('texturee'), piece.texture && !contour ? 1 : 0);
       gl.uniform1i(u('deuxCotes'), piece.plate || o.affichage !== 'faces' ? 1 : 0);
-      gl.bindVertexArray(t.vao);
-      if (o.affichage === 'faces') gl.drawElementsInstanced(gl.TRIANGLES, t.triangles, gl.UNSIGNED_SHORT, 0, t.copies);
-      else if (o.affichage === 'fil') gl.drawElementsInstanced(gl.LINES, t.lignes, gl.UNSIGNED_SHORT, t.triangles * 2, t.copies);
-      else gl.drawArraysInstanced(gl.POINTS, 0, t.sommets, t.copies);
+      tracer(gl, t, o.affichage);
     }
   }
 }
