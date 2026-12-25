@@ -39,6 +39,7 @@ header {
 }
 
 .vues { margin-left: auto; align-self: center; }
+header .langue { align-self: center; }
 .cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [data-vue='aquarium'] :is(.figure svg, .etiquettes, #nage), [data-vue='planche'] #nourrir { display: none; }
 [data-vue='aquarium'] canvas { cursor: pointer; }
@@ -195,7 +196,8 @@ a:hover { text-decoration-thickness: 2px; }
 /* --- Téléphone --- */
 
 @media (max-width: 699px) {
-  header { display: block; }
+  header { display: block; position: relative; }
+  header .langue { position: absolute; top: 1rem; right: var(--marge); }
   .vues { margin-top: 0.75rem; }
   .vues label { flex: 1; }
   header p { font-size: 1.0625rem; line-height: 1.35; margin-top: 0.25rem; }
