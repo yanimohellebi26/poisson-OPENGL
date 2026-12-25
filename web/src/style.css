@@ -96,7 +96,7 @@ canvas:focus-visible { outline-offset: -4px; }
 .zoom button + button { margin-top: -1px; }
 
 .repli { display: none; }
-.sans-webgl :is(.vues, canvas, .figure svg, .etiquettes, .zoom, .reglages) { display: none; }
+.sans-webgl :is(#consigne, .vues, canvas, .figure svg, .etiquettes, .zoom, .reglages) { display: none; }
 .sans-webgl :is(.planche, .figure) { height: auto; min-height: 0; }
 .sans-webgl .repli { display: grid; justify-items: center; gap: 1rem; padding: 1.5rem var(--marge) 2rem; text-align: center; }
 .sans-webgl .repli img { width: auto; height: auto; max-width: 100%; max-height: 55vh; }
