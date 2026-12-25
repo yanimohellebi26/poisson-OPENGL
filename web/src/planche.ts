@@ -3,11 +3,12 @@
 import { rayonCorps, type Vec3 } from './geometrie.ts';
 import { transformer, type Mat4 } from './matrices.ts';
 import { LONGUEUR, modeleCaudale, type Ancre, type Poisson, type Reglages } from './poisson.ts';
+import { LOCALES, MESSAGES, type Langue } from './textes.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
 type Point = [number, number];
 
-const nombre = (x: number) => x.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+const GRADUATIONS = [0, 0.5, 0.6]; // valeurs de t sous le ventre
 
 export class Planche {
   private svg: SVGSVGElement;
@@ -29,11 +30,7 @@ export class Planche {
       return e;
     };
     this.cote = creer('path', 'cote');
-    this.graduations = ['t = 0', '0,5', '0,6'].map((texte) => {
-      const e = creer('text', 'graduation');
-      e.textContent = texte;
-      return e;
-    });
+    this.graduations = GRADUATIONS.map(() => creer('text', 'graduation'));
     for (const nom of this.etiquettes.keys()) {
       this.traits.set(nom, creer('path', 'trait'));
       const p = creer('circle', 'repere');
@@ -42,14 +39,17 @@ export class Planche {
     }
   }
 
-  /** Réécrit les formules qui dépendent des réglages. */
-  formules({ rVentre, rQueue }: Reglages, poisson: Poisson) {
+  /** Réécrit les nombres et les formules qui dépendent des réglages ou de la langue. */
+  formules({ rVentre, rQueue }: Reglages, poisson: Poisson, langue: Langue) {
+    const nombre = (x: number) => x.toLocaleString(LOCALES[langue], { maximumFractionDigits: 2 });
+    const { demiAxes, separateur } = MESSAGES[langue];
+    this.graduations.forEach((g, i) => (g.textContent = (i ? '' : 't = ') + nombre(GRADUATIONS[i])));
     const ecrire = (nom: string, texte: string) => {
       this.etiquettes.get(nom)!.querySelector('.formule')!.textContent = texte;
     };
     const ecart = rVentre - rQueue;
     ecrire('corps', `r(t) = ${nombre(rQueue)} + ${nombre(ecart)} sin πt`);
-    ecrire('tete', `demi-axes ${poisson.tete.map(nombre).join(' ; ')}`);
+    ecrire('tete', `${demiAxes} ${poisson.tete.map(nombre).join(separateur)}`);
     this.mesurer();
   }
 
@@ -128,7 +128,7 @@ export class Planche {
     // Ligne de cote sous le ventre : le paramètre t le long du corps
     const bas = -(reglages.rVentre + 0.22);
     const enY = (t: number) => t * LONGUEUR - LONGUEUR / 2;
-    const graduations = [0, 0.5, 0.6].map((t) => ({
+    const graduations = GRADUATIONS.map((t) => ({
       haut: ecran([-rayonCorps(reglages.rQueue, reglages.rVentre, t) - 0.07, enY(t), 0]),
       ligne: ecran([bas, enY(t), 0]),
       bout: ecran([bas - 0.07, enY(t), 0]),

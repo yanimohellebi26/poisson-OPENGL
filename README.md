@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/yanimohellebi26/poisson-OPENGL/actions/workflows/ci.yml/badge.svg)](https://github.com/yanimohellebi26/poisson-OPENGL/actions/workflows/ci.yml)
 
-> **In English.** An animated 3D fish computed entirely in code, with no 3D model and no engine. It started as a C++ lab on OpenGL's fixed-function pipeline. The geometry was then ported to TypeScript and WebGL 2, with per-pixel lighting and live controls over the facet count and the body profile. A test compares the port's vertices and normals with the C++ code. The page opens on an aquarium: nine fish built from the same formulas swim, avoid each other and come to eat, over sand, rocks and seaweed drawn by hand-written shaders. A second view labels each part of the fish with its formula. [Try it in the browser](https://poisson-3d.vercel.app).
+> **In English.** An animated 3D fish computed entirely in code, with no 3D model and no engine. It started as a C++ lab on OpenGL's fixed-function pipeline. The geometry was then ported to TypeScript and WebGL 2, with per-pixel lighting and live controls over the facet count and the body profile. A test compares the port's vertices and normals with the C++ code. The page opens on an aquarium: nine fish built from the same formulas swim, avoid each other and come to eat, over sand, rocks and seaweed drawn by hand-written shaders. A second view labels each part of the fish with its formula. [Try it in the browser](https://poisson-3d.vercel.app/?lang=en).
 
 Un poisson en 3D animé, écrit en C++ avec OpenGL et GLUT pour un TP de synthèse d'images, puis porté dans le navigateur. Tout le modèle est calculé dans le code, sans fichier 3D ni moteur.
 
@@ -76,13 +76,14 @@ npm install
 npm run dev
 ```
 
-On tourne autour du poisson à la souris, au doigt ou avec les flèches. Trois curseurs changent le nombre de facettes, le rayon du ventre et celui de la queue. Les touches du programme (`p`, `f`, `s`, `m`, `z`, `Z`) marchent une fois le poisson sélectionné.
+On tourne autour du poisson à la souris, au doigt ou avec les flèches. Trois curseurs changent le nombre de facettes, le rayon du ventre et celui de la queue. Les touches du programme (`p`, `f`, `s`, `m`, `z`, `Z`) marchent une fois le poisson sélectionné. La page suit la langue du navigateur ; un bouton passe du français à l'anglais, et `?lang=en` ou `?lang=fr` l'impose dans un lien.
 
 ```
 web/src/geometrie.ts  portage de geometrie.cpp, fonction par fonction
 web/src/poisson.ts    assemblage du poisson : dimensions et couleurs de Poisson.cpp
 web/src/rendu.ts      shaders et dessin WebGL 2, écailles en un seul appel (instances)
 web/src/planche.ts    traits de cote, à partir des points 3D projetés à l'écran
+web/src/textes.ts     textes de la page, en français et en anglais
 web/src/main.ts       caméra, réglages, animation
 ```
 

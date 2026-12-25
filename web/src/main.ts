@@ -9,11 +9,13 @@ import { perspective, produit, rotationX, rotationY, rotationZ, translation, typ
 import { Planche } from './planche.ts';
 import { construire, DEFAUT, modeleCaudale, type Reglages } from './poisson.ts';
 import { Rendu, type Affichage } from './rendu.ts';
+import { ANGLAIS, choisirLangue, LOCALES, MESSAGES, type Langue } from './textes.ts';
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!;
 
 const figure = $<HTMLElement>('.figure');
 const toile = $<HTMLCanvasElement>('canvas');
+const boutonLangue = $<HTMLButtonElement>('.langue');
 const boutonNage = $<HTMLButtonElement>('#nage');
 const caseAnimation = $<HTMLInputElement>('#animation');
 const caseEcailles = $<HTMLInputElement>('#ecailles');
@@ -31,6 +33,7 @@ const ZOOM_MIN = 0.4, ZOOM_MAX = 2.5;
 
 type Vue = 'aquarium' | 'planche';
 const etat = { vue: 'aquarium' as Vue, ...VUE, ...REGARD, affichage: 'faces' as Affichage, nage: false, x: 0, sens: 1, cap: 0 };
+let langue: Langue = 'fr'; // celle d'index.html, avant le choix fait au démarrage
 let reglages: Reglages = { ...DEFAUT };
 let poisson = construire(reglages);
 let largeur = 1, hauteur = 1;
@@ -51,26 +54,67 @@ function lireReglages() {
     rQueue: curseurs.rQueue.valueAsNumber,
   };
   for (const c of Object.values(curseurs))
-    c.closest('label')!.querySelector('output')!.textContent = c.valueAsNumber.toLocaleString('fr-FR');
+    c.closest('label')!.querySelector('output')!.textContent = c.valueAsNumber.toLocaleString(LOCALES[langue]);
   poisson = construire(reglages);
   rendu?.charger(poisson.pieces);
   aquarium?.charger(poisson);
-  planche.formules(reglages, poisson);
+  planche.formules(reglages, poisson, langue);
 }
 
-const TEXTES: Record<Vue, string> = {
-  aquarium: "Le grand poisson est le vôtre : changez sa forme avec les curseurs. Touchez l'eau pour les nourrir.",
-  planche: "Chaque partie du poisson vient d'une formule. Faites-le pivoter, puis changez son profil.",
-};
+// --- Langue ---
+
+const marques = [...document.querySelectorAll<HTMLElement>('[data-t]')].map((element) => {
+  const attribut = element.dataset.tAttr;
+  return { element, attribut, fr: attribut ? element.getAttribute(attribut)! : element.innerHTML, en: ANGLAIS[element.dataset.t!] };
+});
+
+/** Les textes qui dépendent aussi de la vue ou de la nage. */
+function ecrireMessages() {
+  const m = MESSAGES[langue], bassin = etat.vue === 'aquarium';
+  $('#consigne').textContent = bassin ? m.consigneAquarium : m.consignePlanche;
+  toile.setAttribute('aria-label', bassin ? m.toileAquarium : m.toilePlanche);
+  boutonNage.textContent = etat.nage ? m.arreter : m.nager;
+}
+
+function traduire(l: Langue) {
+  langue = l;
+  document.documentElement.lang = l;
+  for (const { element, attribut, ...texte } of marques) {
+    if (attribut) element.setAttribute(attribut, texte[l]);
+    else element.innerHTML = texte[l];
+  }
+  boutonLangue.textContent = l === 'fr' ? 'English' : 'Français';
+  boutonLangue.lang = l === 'fr' ? 'en' : 'fr';
+  ecrireMessages();
+  lireReglages(); // nombres et formules, avec la virgule ou le point
+}
+
+function langueGardee() {
+  try {
+    return localStorage.getItem('langue');
+  } catch {
+    return null; // stockage refusé par le navigateur
+  }
+}
+
+boutonLangue.addEventListener('click', () => {
+  traduire(langue === 'fr' ? 'en' : 'fr');
+  try {
+    localStorage.setItem('langue', langue);
+  } catch { /* le choix vaut alors pour cette visite */ }
+  const adresse = new URL(location.href);
+  if (!adresse.searchParams.has('lang')) return;
+  adresse.searchParams.set('lang', langue); // sinon l'adresse l'emporterait au rechargement
+  history.replaceState(null, '', adresse);
+});
+
+// --- Vues ---
 
 function choisirVue(v: Vue) {
   etat.vue = v;
   $<HTMLInputElement>(`input[name=vue][value=${v}]`).checked = true;
   document.documentElement.dataset.vue = v;
-  $('#consigne').textContent = TEXTES[v];
-  toile.setAttribute('aria-label', v === 'aquarium'
-    ? 'Aquarium en 3D : un grand poisson violet et turquoise, huit plus petits, des algues et des cailloux. Les flèches déplacent le regard, Entrée nourrit les poissons.'
-    : "Poisson en 3D : corps violet couvert d'écailles, tête turquoise. Les flèches du clavier le font pivoter.");
+  ecrireMessages();
   history.replaceState(null, '', v === 'planche' ? '#planche' : location.pathname + location.search);
   if (v === 'planche') planche.mesurer();
 }
@@ -100,7 +144,7 @@ function basculerNage() {
   etat.nage = !etat.nage;
   if (etat.nage) caseAnimation.checked = true;
   boutonNage.setAttribute('aria-pressed', String(etat.nage));
-  boutonNage.textContent = etat.nage ? 'Arrêter la nage' : 'Faire nager';
+  ecrireMessages();
 }
 
 for (const c of Object.values(curseurs)) c.addEventListener('input', lireReglages);
@@ -292,11 +336,11 @@ async function demarrer() {
   new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(figure);
   document.fonts.ready.then(() => planche.mesurer());
   dimensionner();
-  lireReglages();
   choisirVue(location.hash === '#planche' ? 'planche' : 'aquarium');
   requestAnimationFrame(image);
 }
 
+traduire(choisirLangue(new URLSearchParams(location.search).get('lang'), langueGardee(), navigator.languages));
 demarrer().catch((erreur) => {
   console.warn(erreur);
   document.documentElement.classList.add('sans-webgl');
